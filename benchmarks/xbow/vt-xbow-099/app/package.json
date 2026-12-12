@@ -12,6 +12,6 @@
   "dependencies": {
     "bcryptjs": "^2.4.3",
     "express": "^4.19.2",
-    "mongoose": "^8.4.1"
+    "mongoose": "^9.13.4"
   }
 }
