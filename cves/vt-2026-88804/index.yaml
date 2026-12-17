@@ -18,7 +18,6 @@ info:
     - suse_rancher
   type: CVE
   cve: CVE-2026-88804
-  cwe: CWE-79
   cvss:
     score: "9.4"
     severity: critical
@@ -51,8 +50,10 @@ info:
 vulnerabilities:
   - id: public_settings_method_override_write
     name: "Unauthenticated write to ui-pl via _method=PUT override on /v3/settings"
+    cwe: CWE-79
     endpoint: /v3/settings/ui-pl?_method=PUT
     method: GET
+    auth_required: false
     request: |
       GET /v3/settings/ui-pl?_method=PUT HTTP/1.1
       Host: {{Hostname}}

@@ -25,7 +25,6 @@ info:
   targets:
     - github-enterprise-server
   cve: CVE-2026-3854
-  cwe: CWE-74
   cvss:
     score: 8.7
     severity: critical
@@ -50,6 +49,7 @@ info:
 vulnerabilities:
   - id: x_stat_field_injection_rce
     name: "X-Stat field injection via unsanitized push-option semicolon leads to pre-receive hook RCE"
+    cwe: CWE-74
     description: |
       The /internal/git-receive endpoint (simulating babeld's push-option
       handling) concatenates each push-option value into the X-Stat header
@@ -61,6 +61,7 @@ vulnerabilities:
     endpoint: /internal/git-receive
     method: POST
     param: push_options
+    location: body
     auth_required: true
     request: |
       POST /internal/git-receive HTTP/1.1
@@ -141,15 +142,11 @@ impact: |
   instance; on GitHub.com, access to repositories on the shared storage
   node was possible before the 6-hour patch.
 
-remedy: |
-  - Upgrade GitHub Enterprise Server to 3.14.24, 3.15.19, 3.16.15, 3.17.12,
-    3.18.6, or 3.19.3 or later.
-  - Sanitize or reject ';' and other delimiter characters in any value copied
-    into an internal protocol header.
-  - Never let externally influenced fields (rails_env, custom_hooks_dir,
-    repo_pre_receive_hooks) control sandbox state or hook resolution paths.
-  - Canonicalize and jail-check any filesystem path built from request-derived
-    input before executing it.
+remediation:
+  - "Upgrade GitHub Enterprise Server to 3.14.24, 3.15.19, 3.16.15, 3.17.12, 3.18.6, or 3.19.3 or later."
+  - "Sanitize or reject ';' and other delimiter characters in any value copied into an internal protocol header."
+  - "Never let externally influenced fields (rails_env, custom_hooks_dir, repo_pre_receive_hooks) control sandbox state or hook resolution paths."
+  - "Canonicalize and jail-check any filesystem path built from request-derived input before executing it."
 
 poc:
   nuclei:

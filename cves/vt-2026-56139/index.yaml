@@ -22,7 +22,6 @@ info:
     - apache-camel
     - camel-undertow
   cve: CVE-2026-56139
-  cwe: CWE-209
   cvss:
     score: 5.3
     severity: medium
@@ -50,6 +49,7 @@ info:
 vulnerabilities:
   - id: undertow_restdsl_muteexception_bypass
     name: "Rest DSL consumer ignores muteException and leaks Java stack trace"
+    cwe: CWE-209
     description: |
       GET /api/orders is served by an undertow Rest DSL consumer configured
       with muteException=true. The underlying RestUndertowHttpBinding is
@@ -61,7 +61,7 @@ vulnerabilities:
       the Rest DSL path is the defective one.
     endpoint: /api/orders
     method: GET
-    param: ""
+    auth_required: false
     request: |
       GET /api/orders HTTP/1.1
       Host: {{Hostname}}

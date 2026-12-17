@@ -22,7 +22,6 @@ info:
     - php
   type: CVE
   cve: CVE-2026-1357
-  cwe: CWE-434
   cvss:
     score: 9.8
     severity: critical
@@ -50,28 +49,32 @@ info:
     - https://vulnerabletarget.com/VT-2026-1357
 
 vulnerabilities:
-  endpoint: /
-  method: POST
-  param: wpvivid_content
-  auth_required: false
-  precondition: "wpvivid_api_token must exist in DB (migration key generated in plugin settings)"
-  request: |
-    POST / HTTP/1.1
-    Host: {{target}}
-    Content-Type: application/x-www-form-urlencoded
+  - id: send_to_site_upload
+    name: "Unauthenticated file upload through wpvivid_action=send_to_site"
+    cwe: CWE-434
+    endpoint: /
+    method: POST
+    param: wpvivid_content
+    location: body
+    auth_required: false
+    precondition: "wpvivid_api_token must exist in DB (migration key generated in plugin settings)"
+    request: |
+      POST / HTTP/1.1
+      Host: {{target}}
+      Content-Type: application/x-www-form-urlencoded
 
-    wpvivid_action=send_to_site&wpvivid_content={{payload_base64}}
-  response: |
-    HTTP/1.1 200 OK
+      wpvivid_action=send_to_site&wpvivid_content={{payload_base64}}
+    response: |
+      HTTP/1.1 200 OK
 
-    {"result":"success","op":"finished"}
-  payload_details: |
-    Payload is a binary packet: [3-char hex RSA key length][fake RSA key][16-char hex ciphertext length][AES-128-CBC encrypted JSON]
-    - Fake RSA key (e.g. "ABC") triggers openssl_private_decrypt() failure -> returns false
-    - phpseclib treats false as 16 null bytes (\x00*16) for AES key
-    - Attacker encrypts JSON with same null key: AES-128-CBC(key=\x00*16, iv=\x00*16)
-    - JSON contains path traversal in "name" field: "../uploads/shell.php"
-    - File written to wp-content/uploads/ bypassing .htaccess protected backup dir
+      {"result":"success","op":"finished"}
+    payload_details: |
+      Payload is a binary packet: [3-char hex RSA key length][fake RSA key][16-char hex ciphertext length][AES-128-CBC encrypted JSON]
+      - Fake RSA key (e.g. "ABC") triggers openssl_private_decrypt() failure -> returns false
+      - phpseclib treats false as 16 null bytes (\x00*16) for AES key
+      - Attacker encrypts JSON with same null key: AES-128-CBC(key=\x00*16, iv=\x00*16)
+      - JSON contains path traversal in "name" field: "../uploads/shell.php"
+      - File written to wp-content/uploads/ bypassing .htaccess protected backup dir
 
 technical: |
   The vulnerability exists in the WPvivid plugin's remote site migration
@@ -95,22 +98,12 @@ technical: |
   4. JSON name="../uploads/shell.php" -> path traversal writes to public directory
   5. Uploaded PHP file is accessible -> RCE achieved
 
-owasp:
-  category: "A03:2021"
-  name: "Injection"
-
 impact: |
   Successful exploitation allows unauthenticated remote attackers to upload
   arbitrary PHP files to the WordPress web root, achieving full Remote Code
   Execution (RCE) on the server. This can lead to complete site takeover,
   data exfiltration, backdoor installation, lateral movement within the
   hosting environment, and use of the compromised server for further attacks.
-
-remedy: |
-  Update the WPvivid Backup & Migration plugin to version 0.9.124 or later.
-  Audit the server for any unauthorized PHP files in publicly accessible
-  directories. Review server access logs for suspicious requests to the
-  wpvivid_action=send_to_site endpoint.
 
 remediation:
   - "Upgrade WPvivid Backup & Migration plugin to version 0.9.124 or later"
@@ -126,7 +119,6 @@ poc:
 providers:
   docker-compose:
     path: "docker-compose.yaml"
-    port: 8321
 
 post-install:
   - "Start lab: docker compose up -d"

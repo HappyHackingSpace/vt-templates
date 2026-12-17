@@ -14,7 +14,6 @@ info:
     - "11.1.4"
   fixed_version: "15.2.3"
   cve: "CVE-2025-29927"
-  cwe: "CWE-287"
   cvss:
     score: "9.1"
     metrics: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N"
@@ -22,13 +21,43 @@ info:
     - "nextjs"
     - "middleware"
     - "auth-bypass"
+  references:
+    - "https://zhero-web-sec.github.io/research-and-things/nextjs-and-the-corrupt-middleware"
+    - "https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw"
+    - "https://slcyber.io/assetnote-security-research-center/doing-the-due-diligence-analysing-the-next-js-middleware-bypass-cve-2025-29927/"
+    - "https://github.com/projectdiscovery/nuclei-templates-labs/tree/main/http/cves/2025/CVE-2025-29927"
+    - "https://vulnerabletarget.com/VT-2025-29927"
 
-references:
-  - https://zhero-web-sec.github.io/research-and-things/nextjs-and-the-corrupt-middleware
-  - https://github.com/vercel/next.js/security/advisories/GHSA-f82v-jwr5-mffw
-  - https://slcyber.io/assetnote-security-research-center/doing-the-due-diligence-analysing-the-next-js-middleware-bypass-cve-2025-29927/
-  - https://github.com/projectdiscovery/nuclei-templates-labs/tree/main/http/cves/2025/CVE-2025-29927
-  - https://vulnerabletarget.com/VT-2025-29927
+vulnerabilities:
+  - id: middleware_bypass
+    name: "Middleware bypass through the x-middleware-subrequest header"
+    cwe: CWE-287
+    endpoint: /api/secret
+    method: GET
+    param: x-middleware-subrequest
+    location: header
+    auth_required: false
+    description: |
+      The middleware of the lab protects /dashboard, /admin, /profile and
+      /api/secret. Without the header, a request to these paths is redirected to
+      /unauthorized. With the header, Next.js skips the middleware and serves the
+      protected page.
+    request: |
+      GET /api/secret HTTP/1.1
+      Host: {{Hostname}}
+      x-middleware-subrequest: middleware
+    response: |
+      HTTP/1.1 200 OK
+
+      {"message":"This is a protected API endpoint","data":"secret-data-123","vulnerabilityStatus":"CONFIRMED: Middleware bypass successful"}
+
+technical: |
+  Next.js uses the internal header x-middleware-subrequest to stop a middleware that calls itself. The server accepts this header from any client. When the value names the middleware file, Next.js treats the request as an internal one and does not run the middleware.
+
+  The lab runs Next.js 14.0.0 with middleware.js in the root of the project, so the value is "middleware". A project that keeps the file in src/ needs "src/middleware".
+
+impact: |
+  An attacker without an account reaches every page and API route that only the middleware protects. If the application checks authorization in the middleware, this check does not run.
 
 poc:
   nuclei:

@@ -13,7 +13,6 @@ info:
     - "2024.3.1"
   fixed_version: "latest"
   cve: "CVE-2024-53995"
-  cwe: "CWE-601"
   cvss:
     score: "1.9"
     metrics: "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N"
@@ -27,6 +26,39 @@ info:
     - https://github.com/SickChill/sickchill/pull/8811
     - https://securitylab.github.com/advisories/GHSL-2024-283_GHSL-2024-291_sickchill_sickchill/
     - https://vulnerabletarget.com/VT-2024-53995
+
+vulnerabilities:
+  - id: login_open_redirect
+    name: "Open redirect through the next parameter of /login/"
+    cwe: CWE-601
+    endpoint: /login/
+    method: POST
+    param: next
+    location: query
+    auth_required: false
+    description: |
+      POST /login/ redirects to the next query parameter without a check of the
+      address. The redirect also happens when the login fails, so the attacker
+      needs no account.
+    request: |
+      POST /login/?next=https://attacker.example HTTP/1.1
+      Host: {{Hostname}}
+      Content-Length: 0
+    response: |
+      HTTP/1.1 302 Found
+      Server: TornadoServer/6.4
+      Location: https://attacker.example
+
+technical: |
+  LoginHandler in sickchill/views/authentication.py reads the next query argument and passes it to self.redirect():
+
+  next_ = self.get_query_argument("next", next_)
+  self.redirect(next_ or "/" + settings.DEFAULT_PAGE + "/")
+
+  The code does not check that the address stays on the same host. post() reaches this line after a failed login too. get() has the same redirect for a user who is already logged in.
+
+impact: |
+  An attacker sends a link that starts with the address of a trusted SickChill server. After the login form the browser goes to a site that the attacker controls, for example a copy of the login page that collects the password.
 
 poc:
   nuclei:

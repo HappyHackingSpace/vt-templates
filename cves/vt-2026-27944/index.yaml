@@ -4,17 +4,16 @@ info:
   name: "Nginx UI - Unauthenticated Backup Download with Encryption Key Disclosure"
   author: omarkurt
   description: |
-    Nginx UI is a web user interface for managing Nginx web servers. Versions prior to 
-    2.3.3 contain a critical information disclosure vulnerability. The /api/backup endpoint 
-    is accessible without authentication and discloses the AES encryption key and initialization 
-    vector (IV) in the X-Backup-Security HTTP response header. This allows an unauthenticated 
-    attacker to download a full system backup containing sensitive data including admin credentials, 
+    Nginx UI is a web user interface for managing Nginx web servers. Versions prior to
+    2.3.3 contain a critical information disclosure vulnerability. The /api/backup endpoint
+    is accessible without authentication and discloses the AES encryption key and initialization
+    vector (IV) in the X-Backup-Security HTTP response header. This allows an unauthenticated
+    attacker to download a full system backup containing sensitive data including admin credentials,
     session tokens, SSL private keys, and complete Nginx configurations.
   targets:
     - nginx-ui
   type: CVE
   cve: CVE-2026-27944
-  cwe: CWE-306
   cvss:
     score: 9.8
     metrics: "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H"
@@ -39,15 +38,14 @@ info:
 vulnerabilities:
   - id: unauth-backup-download
     name: "Unauthenticated Backup Download with Key Disclosure"
+    cwe: CWE-306
     description: |
       The /api/backup endpoint allows unauthenticated users to download encrypted backups.
       The response includes X-Backup-Security header containing the AES key and IV needed
       to decrypt the backup archive.
     endpoint: /api/backup
     method: GET
-    authentication:
-      type: none
-      required: false
+    auth_required: false
     request: |
       GET /api/backup HTTP/1.1
       Host: {{Hostname}}
@@ -65,9 +63,7 @@ vulnerabilities:
       SSL private keys for all managed domains, session tokens, and complete Nginx configs.
     endpoint: /api/backup
     method: GET
-    authentication:
-      type: none
-      required: false
+    auth_required: false
 
   - id: aes-key-exposure
     name: "AES Encryption Key Exposure in Response Header"
@@ -76,9 +72,7 @@ vulnerabilities:
       that can be used to decrypt the downloaded backup immediately.
     endpoint: /api/backup
     method: GET
-    authentication:
-      type: none
-      required: false
+    auth_required: false
 
 technical: |
   The vulnerability exists in the backup API handler of Nginx UI. The /api/backup endpoint
@@ -86,12 +80,12 @@ technical: |
   a full system backup. The backup generation process creates an encrypted archive using
   AES encryption, but the encryption key and initialization vector are then exposed in the
   X-Backup-Security response header as a JSON object with "key" and "iv" fields.
-  
+
   Root Cause:
   - Missing authentication check on /api/backup endpoint
   - Encryption keys transmitted alongside encrypted data (key escrow anti-pattern)
   - No rate limiting on backup generation endpoint
-  
+
   Affected Components:
   - Backup API handler (internal/router/backup.go)
   - Encryption wrapper that generates X-Backup-Security header
@@ -99,7 +93,7 @@ technical: |
 
 impact: |
   Successful exploitation allows complete system compromise:
-  
+
   Information Disclosure:
   - Admin credentials from SQLite database
   - 2FA/TOTP secrets for admin accounts
@@ -107,11 +101,11 @@ impact: |
   - Active session tokens for authenticated users
   - Full Nginx configuration files
   - Internal network information from upstream configurations
-  
+
   Privilege Escalation:
   - Decrypt backup → Extract admin credentials → Login as admin
   - Session token theft allows account takeover
-  
+
   Further Attack Vectors:
   - SSL private keys enable SSL/TLS impersonation attacks
   - Nginx configs reveal internal infrastructure topology

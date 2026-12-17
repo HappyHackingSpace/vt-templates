@@ -24,7 +24,6 @@ info:
   type: CVE
   simulated: true
   cve: CVE-2026-57827
-  cwe: CWE-434
   cvss:
     score: 9.8
     severity: critical
@@ -56,12 +55,12 @@ info:
 vulnerabilities:
   - id: rsfiles-unauth-upload-rce
     name: "Unauthenticated File Upload via rsfiles.upload Task"
+    cwe: CWE-434
     endpoint: /index.php
     method: POST
-    param: file (multipart)
-    authentication:
-      type: none
-      required: false
+    param: file
+    location: body
+    auth_required: false
     request: |
       POST /index.php?option=com_rsfiles&task=rsfiles.upload HTTP/1.1
       Host: {{Hostname}}
@@ -101,9 +100,12 @@ vulnerabilities:
 
   - id: rsfiles-checkupload-bypass
     name: "Bypass Pre-Flight Check via Direct Upload"
+    cwe: CWE-434
     endpoint: /index.php
     method: POST
-    param: file (multipart)
+    param: file
+    location: body
+    auth_required: false
     request: |
       POST /index.php?option=com_rsfiles&task=rsfiles.upload HTTP/1.1
       Host: {{Hostname}}

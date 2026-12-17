@@ -11,7 +11,6 @@ info:
     - SMTP
   type: CVE
   cve: CVE-2026-23829
-  cwe: CWE-150
   cvss:
     score: 5.3
     severity: medium
@@ -34,17 +33,19 @@ info:
     - https://vulnerabletarget.com/VT-2026-23829
 
 vulnerabilities:
-  endpoint: SMTP
-  method: MAIL FROM / RCPT TO
-  request: |
-    EHLO example.com
-    MAIL FROM:<attacker@example.com>
-    RCPT TO:<victim\rX-Injected:true@example.com>
-    DATA
-    ...
-  response: |
-    250 Ok
-    (Header injected in received email)
+  - id: smtp_header_injection
+    name: "SMTP header injection through RCPT TO and MAIL FROM"
+    cwe: CWE-150
+    auth_required: false
+    request: |
+      EHLO example.com
+      MAIL FROM:<attacker@example.com>
+      RCPT TO:<victim\rX-Injected:true@example.com>
+      DATA
+      ...
+    response: |
+      250 Ok
+      (Header injected in received email)
 
 technical: |
   SMTP Header Injection via insufficient regex in address validation.
@@ -71,10 +72,8 @@ impact: |
   - Corrupting email metadata
   - Potential email routing manipulation
 
-remedy: |
-  Update Mailpit to version 1.28.3 or later.
-  The fix properly validates email addresses using RFC-compliant parsing
-  instead of a flawed regex pattern.
+remediation:
+  - "Update Mailpit to version 1.28.3 or later. The fix properly validates email addresses using RFC-compliant parsing instead of a flawed regex pattern."
 
 poc:
   nuclei:
@@ -86,9 +85,6 @@ poc:
 providers:
   docker-compose:
     path: "docker-compose.yaml"
-    ports:
-      - 1025
-      - 8025
 
 post-install:
   - "Access Mailpit UI at http://localhost:8025"

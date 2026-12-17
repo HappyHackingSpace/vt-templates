@@ -14,7 +14,6 @@ info:
   targets:
     - web-check
   cve: CVE-2025-32778
-  cwe: CWE-78
   cvss:
     score: 9.3
     severity: critical
@@ -38,6 +37,7 @@ info:
 vulnerabilities:
   - id: screenshot_cmdi
     name: "Command Injection via Screenshot API URL Parameter"
+    cwe: CWE-78
     description: |
       The /api/screenshot endpoint passes the url query parameter directly into
       a shell command using child_process.exec() without sanitization. An attacker
@@ -45,6 +45,8 @@ vulnerabilities:
     endpoint: /api/screenshot
     method: GET
     param: url
+    location: query
+    auth_required: false
     request: |
       GET /api/screenshot?url=http://example.com?a=";sleep+5;" HTTP/1.1
       Host: {{Hostname}}

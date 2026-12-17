@@ -16,7 +16,6 @@ info:
   targets:
     - wordpress
   cve: CVE-2026-1492
-  cwe: CWE-269
   cvss:
     score: 9.8
     severity: critical
@@ -38,6 +37,7 @@ info:
 vulnerabilities:
   - id: membership_role_injection
     name: "Unauthenticated Role Injection via Membership Registration AJAX"
+    cwe: CWE-269
     description: |
       The user_registration_membership_register_member AJAX action accepts a role parameter
       from unauthenticated users without server-side validation. An attacker registers a
@@ -46,6 +46,8 @@ vulnerabilities:
     endpoint: /wp-admin/admin-ajax.php
     method: POST
     param: role
+    location: body
+    auth_required: false
     request: |
       POST /wp-admin/admin-ajax.php HTTP/1.1
       Host: {{Hostname}}

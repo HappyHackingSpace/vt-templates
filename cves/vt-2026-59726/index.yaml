@@ -20,7 +20,6 @@ info:
   targets:
     - ruflo
   cve: CVE-2026-59726
-  cwe: CWE-78
   cvss:
     score: "10.0"
     severity: critical
@@ -49,6 +48,7 @@ info:
 vulnerabilities:
   - id: mcp_terminal_execute_rce
     name: "Unauthenticated RCE via MCP terminal_execute on POST /mcp"
+    cwe: CWE-78
     description: |
       POST /mcp accepts JSON-RPC tools/call with no authentication and routes the call to
       executeTool without the autopilot-only blocklist, so terminal_execute reaches the ruflo
@@ -56,6 +56,8 @@ vulnerabilities:
     endpoint: /mcp
     method: POST
     param: command
+    location: body
+    auth_required: false
     request: |
       POST /mcp HTTP/1.1
       Host: {{Hostname}}

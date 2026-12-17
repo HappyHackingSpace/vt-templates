@@ -34,14 +34,12 @@ info:
 vulnerabilities:
   - id: musl_password_auth_bypass
     name: "Password auth bypass for '*' accounts on musl OpenSSH"
+    auth_required: false
     description: |
       Over one SSH connection, send a throwaway wrong password, then a password of 257+ bytes.
       For an account whose shadow field is exactly "*" (for example the key-only user alice),
       the second attempt succeeds and a shell is granted. The protocol-level exchange is shown
       below; see poc/attack.sh in the upstream repo for the exact SSH_ASKPASS sequence.
-    endpoint: /
-    method: GET
-    param: password
     request: |
       SSH-2.0 password authentication to {{Hostname}}:22
       ssh -o PreferredAuthentications=password -o PubkeyAuthentication=no \

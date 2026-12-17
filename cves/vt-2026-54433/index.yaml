@@ -19,7 +19,6 @@ info:
   targets:
     - roundcube-webmail
   cve: CVE-2026-54433
-  cwe: CWE-79
   cvss:
     score: 10.0
     severity: critical
@@ -47,6 +46,7 @@ info:
 vulnerabilities:
   - id: plaintext_mailto_zeroclick_xss
     name: "Zero-click stored XSS via crafted mailto-like address in plain-text body"
+    cwe: CWE-79
     description: |
       An authenticated victim (victim@lab.local) has received a plain-text
       email whose body is a single crafted pseudo mailto address:
@@ -58,6 +58,8 @@ vulnerabilities:
     endpoint: /?_task=mail&_action=show
     method: GET
     param: _uid
+    location: query
+    auth_required: true
     request: |
       GET /?_task=mail&_action=show&_mbox=INBOX&_uid=1&_extwin=1 HTTP/1.1
       Host: {{Hostname}}
