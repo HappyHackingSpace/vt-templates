@@ -6,6 +6,11 @@ import re
 
 
 
+def icon(category):
+    """A red dot for a published flaw (cves and http), a tube for a lab, a chart for a benchmark."""
+    return {'cves': '🔴', 'http': '🔴', 'labs': '🧪'}.get(category, '📊')
+
+
 def format_tags(tags, limit=2):
     """Format tags as backtick-wrapped strings"""
     filtered = [t for t in tags if t not in ['cve', 'xbow', 'ctf', 'training']]
@@ -53,11 +58,10 @@ def main():
         tech = ', '.join(info.get('targets', []))
         tags = format_tags(info.get('tags', []))
         
-        icon = "🔴" if category == 'cves' else "🧪" if category == 'labs' else "📊"
         
         # Link path based on category
         link_prefix = "benchmarks/xbow" if category == 'benchmarks' else category
-        lines.append(f"| {icon} | [{tid}]({link_prefix}/{tid}) | {name} | {tech} | {tags} |")
+        lines.append(f"| {icon(category)} | [{tid}]({link_prefix}/{tid}) | {name} | {tech} | {tags} |")
 
     if total_benchmarks > 3:
         lines.append(f"| 📊 | ... | *{total_benchmarks - 3} more benchmarks* | | |")
