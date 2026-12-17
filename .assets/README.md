@@ -16,6 +16,10 @@ Reads `templates.json` and regenerates the **Targets** table in the root `README
 
 Reads `templates.json` and produces `stats.json` — a lightweight summary consumed by [vt-site](https://github.com/HappyHackingSpace/vt-site) for dashboard widgets, badge counts, and the tag cloud. Keeping stats in a separate file avoids parsing the full templates list on every page load.
 
+### `check_templates.py`
+
+Checks every `index.yaml` against the template schema. Run it from the root before you open a pull request: `python3 .assets/check_templates.py`. Give one or more directories to check only these. The `vt` CLI accepts an incomplete finding, and this script does not, because the website shows the same file.
+
 ## Generated Files
 
 ### `templates.json`
