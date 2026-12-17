@@ -15,7 +15,6 @@ info:
   targets:
     - qwik
   cve: CVE-2026-27971
-  cwe: CWE-502
   cvss:
     score: 9.2
     severity: critical
@@ -38,6 +37,7 @@ info:
 vulnerabilities:
   - id: server_rce
     name: "RCE via server$ QRL Deserialization"
+    cwe: CWE-502
     description: |
       The server$ RPC endpoint deserializes QRL objects from application/qwik-json
       POST requests. The importSymbol function uses require() with attacker-controlled
@@ -45,6 +45,8 @@ vulnerabilities:
     endpoint: /
     method: POST
     param: qfunc
+    location: query
+    auth_required: false
     request: |
       POST /?qfunc=sync HTTP/1.1
       Host: {{Hostname}}

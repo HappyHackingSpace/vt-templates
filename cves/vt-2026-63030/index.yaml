@@ -16,7 +16,6 @@ info:
   targets:
     - wordpress
   cve: CVE-2026-63030
-  cwe: CWE-89
   cvss:
     score: 9.8
     severity: critical
@@ -47,6 +46,7 @@ info:
 vulnerabilities:
   - id: batch_route_confusion_sqli
     name: "Unauth REST batch route confusion to author__not_in SQLi"
+    cwe: CWE-89
     description: |
       POST /wp-json/batch/v1 accepts nested sub-requests. A malformed path
       (e.g. http://:) becomes WP_Error and, on vulnerable builds, is appended
@@ -57,6 +57,8 @@ vulnerabilities:
     endpoint: /wp-json/batch/v1
     method: POST
     param: author_exclude
+    location: body
+    auth_required: false
     request: |
       POST /?rest_route=/batch/v1 HTTP/1.1
       Host: {{Hostname}}

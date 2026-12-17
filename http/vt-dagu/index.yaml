@@ -3,7 +3,7 @@ id: vt-dagu
 info:
   name: "Dagu Workflow Engine - Unauthenticated Remote Code Execution"
   author: omarkurt
-  description: |  
+  description: |
     GHSA-6qr9-g2xw-cw92 is a critical unauthenticated remote code execution vulnerability
     in Dagu (dagu-org/dagu), a powerful DAG workflow execution engine.
 
@@ -23,7 +23,6 @@ info:
     - dagu-workflow-engine
   type: GHSA
   ghsa: GHSA-6qr9-g2xw-cw92
-  cwe: CWE-306
   cvss:
     score: 9.8
     severity: critical
@@ -43,11 +42,14 @@ info:
     - https://vulnerabletarget.com/vt-dagu
 
 vulnerabilities:
-  - id: 1
+  - id: "1"
     name: "Unauthenticated RCE via Inline DAG Spec"
+    cwe: CWE-306
     endpoint: /api/v2/dag-runs
     method: POST
     param: spec
+    location: body
+    auth_required: false
     request: |
       POST /api/v2/dag-runs HTTP/1.1
       Host: {{Hostname}}
@@ -60,11 +62,14 @@ vulnerabilities:
 
       {"dagRunId":"<uuid>"}
 
-  - id: 2
+  - id: "2"
     name: "Backtick Command Injection"
+    cwe: CWE-306
     endpoint: /api/v2/dag-runs
     method: POST
     param: spec
+    location: body
+    auth_required: false
     request: |
       POST /api/v2/dag-runs HTTP/1.1
       Host: {{Hostname}}
@@ -77,10 +82,12 @@ vulnerabilities:
 
       {"dagRunId":"<uuid>"}
 
-  - id: 3
+  - id: "3"
     name: "API Accessible Without Auth"
+    cwe: CWE-306
     endpoint: /api/v2/dags
     method: GET
+    auth_required: false
     request: |
       GET /api/v2/dags HTTP/1.1
       Host: {{Hostname}}
@@ -115,8 +122,6 @@ impact: |
   - Access to internal network resources if Dagu has network access
   - Data exfiltration via executed commands
 
-remedy: "Enable authentication (DAGU_AUTH_MODE=builtin) and restrict network access"
-
 remediation:
   - "Enable authentication: Set DAGU_AUTH_MODE=builtin and configure credentials"
   - "Do not expose Dagu to the internet without authentication"
@@ -130,7 +135,6 @@ poc:
 providers:
   docker-compose:
     path: "docker-compose.yaml"
-    port: 8080
 
 post-install:
   - "Dagu UI: http://localhost:8080"

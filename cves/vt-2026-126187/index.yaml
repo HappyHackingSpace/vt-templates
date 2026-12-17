@@ -22,7 +22,6 @@ info:
     - react-server-components
     - nextjs
   cve: CVE-2026-126187
-  cwe: CWE-502
   cvss:
     score: 9.5
     severity: critical
@@ -50,6 +49,7 @@ info:
 vulnerabilities:
   - id: rsc_flight_typedarray_overread
     name: "React Flight typed-array over-read via use cache (unauthenticated)"
+    cwe: CWE-502
     description: |
       A single unauthenticated GET with an `annotation` query value drives the
       vulnerable `use cache` function to transport two large typed-array views that
@@ -62,6 +62,8 @@ vulnerabilities:
     endpoint: /
     method: GET
     param: annotation
+    location: query
+    auth_required: false
     request: |
       GET /?annotation=dGVzdGluZ3Rlc3Q= HTTP/1.1
       Host: {{Hostname}}
