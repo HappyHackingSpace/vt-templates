@@ -30,9 +30,9 @@
 | 🔴 | [vt-2026-27971](cves/vt-2026-27971) | Qwik - Unauthenticated RCE via server$ Deserialization | qwik | `rce` `deserialization` |
 | 🔴 | [vt-2025-32778](cves/vt-2025-32778) | Web-Check - Command Injection via Screenshot API | web-check | `rce` `command-injection` |
 | 🔴 | [vt-2026-27944](cves/vt-2026-27944) | Nginx UI - Unauthenticated Backup Download with Encryption Key Disclosure | nginx-ui | `nginx-ui` `backup` |
-| 📊 | [vt-dagu](http/vt-dagu) | Dagu Workflow Engine - Unauthenticated Remote Code Execution | dagu, dagu-workflow-engine | `dagu` `rce` |
+| 🔴 | [vt-dagu](http/vt-dagu) | Dagu Workflow Engine - Unauthenticated Remote Code Execution | dagu, dagu-workflow-engine | `dagu` `rce` |
 | 🔴 | [vt-2025-71243](cves/vt-2025-71243) | SPIP Saisies Plugin - Unauthenticated Remote Code Execution | spip, saisies, php | `spip` `saisies` |
-| 📊 | [vt-vlife](http/vt-vlife) | Vlife FastJSON Deserialization to RCE (GHSL-2024-300) | vlife | `deserialization` `fastjson` |
+| 🔴 | [vt-vlife](http/vt-vlife) | Vlife FastJSON Deserialization to RCE (GHSL-2024-300) | vlife | `deserialization` `fastjson` |
 | 🔴 | [vt-2023-3452](cves/vt-2023-3452) | WordPress Canto Plugin Unauthenticated Remote File Inclusion (CVE-2023-3452) | wordpress, canto | `rfi` `rce` |
 | 🔴 | [vt-2026-1357](cves/vt-2026-1357) | WPvivid Backup & Migration - Unauthenticated Arbitrary File Upload to RCE | wordpress, wpvivid-backuprestore, php | `wordpress` `wpvivid` |
 | 🔴 | [vt-2026-21962](cves/vt-2026-21962) | Oracle WebLogic Server Proxy Plug-in - Authentication Bypass | oracle-weblogic, oracle-http-server, weblogic-proxy-plugin | `oracle` `weblogic` |
