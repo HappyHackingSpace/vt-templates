@@ -35,7 +35,7 @@ info:
   references:
     - https://vulnerabletarget.com/VT-vulnotp
     - https://github.com/mddanish/Vulnerable-OTP-Application
-    - https://github.com/mddanish/Vulnerable-OTP-Application/tree/main/docs/walkthroughs
+    - https://github.com/mddanish/Vulnerable-OTP-Application/tree/master/docs/walkthroughs
 
 vulnerabilities:
   - id: otp_bypass_response_tampering
