@@ -2,14 +2,13 @@
 # WARNING: intentionally VULNERABLE. Local testing only.
 # https://vulnerabletarget.com/VT-dvws-node
 # Upstream app by snoopysecurity (GPL-3.0): https://github.com/snoopysecurity/dvws-node (commit 4221c04)
+# No image is published upstream: the first start builds the Svelte front end and both dependency
+# trees, which takes several minutes and leaves a ~2.2 GB image. Only port 80 is published because
+# the app mounts all five protocols on that one listener. JWT_SECRET is upstream's own default.
 #
-# No image is published upstream, so the lab builds from the pinned commit. Once one is mirrored,
-# replace the build block with it rather than setting both: vt pulls every named image, so a
-# build-only name that no registry serves aborts the start. The first start compiles the Svelte
-# front end and installs both dependency trees, which takes several minutes and leaves a ~2.2 GB
-# image; later starts reuse it. Only port 80 is published because the app mounts every protocol on
-# that one listener. The host IP is explicit because vt only forces loopback on unreleased builds.
-# JWT_SECRET is pinned to upstream's own default so the token exercises are reproducible.
+# Once an image is mirrored, replace the build block with it rather than setting both: vt pulls every
+# named image, so a build-only name that no registry serves aborts the start. The host IP is explicit
+# because vt only forces loopback on unreleased builds.
 
 services:
   mongo:
