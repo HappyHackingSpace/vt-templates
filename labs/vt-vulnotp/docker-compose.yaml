@@ -1,0 +1,29 @@
+# Vulnerable OTP Application (mddanish): 14 OTP/2FA labs, each at four difficulty levels
+# WARNING: intentionally VULNERABLE. Local testing only.
+# https://vulnerabletarget.com/VT-vulnotp
+# Upstream app by mddanish (GPL-3.0): https://github.com/mddanish/Vulnerable-OTP-Application (commit 86d28ea)
+#
+# No published image exists upstream, so the lab builds from the pinned commit. Once one is mirrored,
+# replace the build block with it rather than setting both: vt pulls every named image, so a build-only
+# name that no registry serves aborts the start. Without the environment values the app generates a
+# random admin password and a random flag secret on first boot and only prints them to the log; pinning
+# them keeps the lab reproducible. The distroless base has no shell, so a healthcheck probe cannot run;
+# "docker compose logs app" shows readiness.
+# The host IP is explicit because vt only forces loopback on unreleased builds, and upstream's README
+# publishes this app on 127.0.0.1 as well.
+
+services:
+  app:
+    build:
+      context: https://github.com/mddanish/Vulnerable-OTP-Application.git#86d28ea615866b68ef6d316aee049ac6f1847160
+      dockerfile: Dockerfile
+    container_name: vt-vulnotp
+    environment:
+      VULNOTP_ADMIN_USER: admin
+      VULNOTP_ADMIN_PASS: password
+      VULNOTP_FLAG_SECRET: vt-vulnotp
+    ports:
+      - "127.0.0.1:8086:8080"
+    labels:
+      - "vuln.product=vulnerable-otp-application"
+      - "vuln.type=lab"
