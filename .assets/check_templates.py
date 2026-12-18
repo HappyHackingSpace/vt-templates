@@ -82,13 +82,11 @@ def check_finding(finding, where):
     if not isinstance(finding, dict):
         yield f'{where[:-1]} must be a map'
         return
-    yield from check_fields(finding, FINDING, ('id', 'name', 'auth_required'), where)
+    yield from check_fields(finding, FINDING, ('id', 'name'), where)
     if isinstance(finding.get('indicators'), dict):
         yield from check_fields(finding['indicators'], INDICATORS, (), f'{where}indicators.')
     if ('method' in finding) != ('endpoint' in finding):
         yield f'{where}method and endpoint go together'
-    if ('param' in finding) != ('location' in finding):
-        yield f'{where}param and location go together'
     if 'location' in finding and finding['location'] not in LOCATIONS:
         yield f'{where}location must be one of {", ".join(LOCATIONS)}'
     if 'cwe' in finding and not re.fullmatch(r'CWE-\d+', str(finding['cwe'])):
