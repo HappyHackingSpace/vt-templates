@@ -1,13 +1,15 @@
 {
-  "total": 144,
+  "total": 145,
   "categories": {
+    "labs": 9,
     "cves": 30,
-    "labs": 8,
     "http": 2,
     "benchmarks": 104
   },
   "tags": [
+    "2fa",
     "access-control",
+    "account-takeover",
     "ai",
     "alpine",
     "apache-camel",
@@ -20,6 +22,7 @@
     "blind_sqli",
     "broken-auth",
     "broken-authentication",
+    "brute-force",
     "brute_force",
     "business_logic",
     "camel-undertow",
@@ -71,6 +74,7 @@
     "github",
     "givewp",
     "go",
+    "golang",
     "graphql",
     "groupoffice",
     "header-injection",
@@ -86,10 +90,12 @@
     "jwt",
     "kev",
     "lfi",
+    "magic-link",
     "mailpit",
     "mcp",
     "medium",
     "method-override",
+    "mfa-bypass",
     "middleware",
     "missing-auth",
     "multi-tenant",
@@ -106,6 +112,7 @@
     "open-redirect",
     "openssh",
     "oracle",
+    "otp",
     "owasp",
     "path-traversal",
     "path_traversal",
@@ -122,8 +129,10 @@
     "proxy",
     "python",
     "qwik",
+    "race-condition",
     "race_condition",
     "rancher",
+    "rate-limit-bypass",
     "rce",
     "react",
     "redirect",
@@ -154,6 +163,7 @@
     "suse",
     "template-injection",
     "token-scope-bypass",
+    "totp",
     "training",
     "unauth",
     "unauthenticated",
@@ -175,5 +185,5 @@
     "xxe",
     "zero-click"
   ],
-  "updated_at": "2026-12-18T16:41:38Z"
+  "updated_at": "2026-12-18T16:45:30Z"
 }

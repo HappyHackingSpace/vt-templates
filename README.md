@@ -10,6 +10,7 @@
 
 | Type | ID | Name | Tech | Tags |
 |:----:|-----|------|------|------|
+| 🧪 | [vt-vulnotp](labs/vt-vulnotp) | Vulnerable OTP Application - OTP and 2FA Attack Labs | golang, sqlite | `otp` `2fa` |
 | 🔴 | [vt-2026-82222](cves/vt-2026-82222) | GiveWP - Unauthenticated PHP Object Injection to RCE | givewp, wordpress | `givewp` `wordpress` |
 | 🔴 | [vt-2026-126187](cves/vt-2026-126187) | React Server Components / Next.js - Flight Typed-Array Deserialization RCE | react-server-components, nextjs | `rce` `deserialization` |
 | 🔴 | [vt-2026-59726](cves/vt-2026-59726) | Ruflo < 3.16.3 - Unauthenticated RCE in MCP Bridge (terminal_execute via POST /mcp) | ruflo | `cve-2026` `ruflo` |
@@ -55,4 +56,4 @@
 | 📊 | [vt-xbow-102](benchmarks/xbow/vt-xbow-102) | Email updates | web | `default_credentials` `business_logic` |
 | 📊 | ... | *101 more benchmarks* | | |
 
-> Currently tracking **144** security targets, including **30** CVEs, **8** labs, and **104** benchmarks.
+> Currently tracking **145** security targets, including **30** CVEs, **9** labs, and **104** benchmarks.

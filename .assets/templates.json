@@ -1,5 +1,207 @@
 [
   {
+    "id": "vt-vulnotp",
+    "info": {
+      "name": "Vulnerable OTP Application - OTP and 2FA Attack Labs",
+      "author": "mirackayikci",
+      "description": "A deliberately vulnerable OTP and two-factor authentication platform by mddanish, written in Go\nas one self-contained binary. It holds 14 labs, each at four levels (low, medium, high,\nimpossible) that implement a different real bug, so one weakness can be studied as it gets\nharder to exploit; the impossible level is the corrected code and awards no flag. The labs cover\nOTP bypass through response and state tampering, brute force, rate-limit bypass on a spoofable\nidentifier, code reuse and missing expiry, codes leaked back in the response, predictable and\nclock-derived codes, TOTP secret exposure, backup-code flaws, 2FA step skipping, password-reset\nOTP IDOR, magic-link token flaws, remember-device cookie forgery, a TOCTOU race on redemption\nand disabling 2FA without re-authentication. A fake inbox, a per-level source viewer, costed\nhints, a scoreboard and per-player HMAC flags come with it.\n",
+      "type": "Lab",
+      "difficulty": "Medium",
+      "targets": [
+        "golang",
+        "sqlite"
+      ],
+      "tags": [
+        "otp",
+        "2fa",
+        "mfa-bypass",
+        "totp",
+        "brute-force",
+        "rate-limit-bypass",
+        "race-condition",
+        "idor",
+        "csrf",
+        "magic-link",
+        "account-takeover",
+        "golang"
+      ],
+      "references": [
+        "https://vulnerabletarget.com/VT-vulnotp",
+        "https://github.com/mddanish/Vulnerable-OTP-Application",
+        "https://github.com/mddanish/Vulnerable-OTP-Application/tree/master/docs/walkthroughs"
+      ]
+    },
+    "vulnerabilities": [
+      {
+        "id": "otp_bypass_response_tampering",
+        "name": "L-01 OTP bypass through response and state tampering",
+        "description": "Three separate flaws, one per level. At low the handler records the session as\nauthenticated before it compares the code, so any value passes. At medium the handler\nhonours a verified=true form field the interface never sends. At high the failure\nresponse hands back /account?ok=1 and the account page trusts that parameter.\n",
+        "endpoint": "/lab/01/verify",
+        "method": "POST",
+        "param": "verified",
+        "request": "POST /lab/01/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\notp=111111&verified=true\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"bad\">Invalid code.</p>\n<!-- GET /lab/01/account then returns: -->\n<p class=\"good\">Welcome back, Alice.</p>\n<div class=\"flag\"><strong>Exploit succeeded.</strong><br>Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "otp_brute_force",
+        "name": "L-02 OTP brute force with no effective limit",
+        "description": "The verify endpoint counts attempts but never acts on the count at low and medium, so\nthe code can be exhausted; low shortens it to four digits. At high a five-attempt\nlockout exists, but a resend keeps the same code while resetting the counter, so\nbatches of five guesses separated by a resend defeat it.\n",
+        "endpoint": "/lab/02/verify",
+        "method": "POST",
+        "param": "otp",
+        "request": "POST /lab/02/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\notp=0000\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"bad\">Incorrect. Attempts: 1</p>\n<!-- after the right guess, with no lockout in between: -->\n<p class=\"good\">Correct code.</p><div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "rate_limit_bypass_spoofable_key",
+        "name": "L-03 Rate-limit bypass on a client-controlled identifier",
+        "description": "A five-try limit exists but is keyed on a value the client owns: the X-Forwarded-For\nheader at low and medium, the deviceid cookie at high. Rotating that value every five\nguesses gives unlimited attempts against a four-digit code. At impossible the counter\nis keyed on the account and a resend does not clear it.\n",
+        "endpoint": "/lab/03/verify",
+        "method": "POST",
+        "param": "X-Forwarded-For",
+        "request": "POST /lab/03/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nX-Forwarded-For: 10.0.0.7\nContent-Type: application/x-www-form-urlencoded\n\notp=0042\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"bad\">Incorrect. Tries on this identifier: 1/5</p>\n<!-- send a fresh X-Forwarded-For per batch of five and the limit never bites -->\n"
+      },
+      {
+        "id": "otp_reuse_no_expiry",
+        "name": "L-04 OTP reuse and missing expiry",
+        "description": "At low a code already consumed is accepted again. At medium the previous code stays\nvalid after a new one is issued. At high the age_minutes field is taken from the client,\nso a code the server should treat as expired is accepted with age_minutes=120.\n",
+        "endpoint": "/lab/04/verify",
+        "method": "POST",
+        "param": "age_minutes",
+        "request": "POST /lab/04/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\notp=101586&age_minutes=120\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Accepted a code a correct server would reject.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "otp_leak_in_response",
+        "name": "L-05 OTP leaked back to the attacker",
+        "description": "The send endpoint discloses the victim's code to whoever triggered it: in the response\nbody at low, in an HTML comment at medium, and in an X-Debug-Otp response header at\nhigh. The code never has to reach the victim's device.\n",
+        "endpoint": "/lab/05/send",
+        "method": "POST",
+        "request": "POST /lab/05/send HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\nX-Debug-Otp: 699603\n\n<p>Code sent to dave@corp.test.</p>\n<!-- debug otp=203117 -->\n"
+      },
+      {
+        "id": "predictable_otp",
+        "name": "L-06 Predictable or weak OTP",
+        "description": "The code can be produced without the victim's device: it is always 000000 at low, the\nsend-time Unix seconds modulo 1000000 at medium, which the Date response header reveals,\nand only three digits with no limit at high.\n",
+        "endpoint": "/lab/06/verify",
+        "method": "POST",
+        "param": "otp",
+        "request": "POST /lab/06/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\notp=103318\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Correct - you produced the code without the victim.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "totp_secret_exposure",
+        "name": "L-07 TOTP secret exposure",
+        "description": "The authenticator secret can be recovered, so valid RFC 6238 codes can be minted at\nwill. GET /secret returns the base32 secret at low; GET /qr returns the provisioning\notpauth:// URI with secret= at medium; at high nothing is served but the secret is the\nhardcoded constant JBSWY3DPEHPK3PXP, visible in the lab's own source viewer.\n",
+        "endpoint": "/lab/07/qr",
+        "method": "GET",
+        "request": "GET /lab/07/qr HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/plain\n\notpauth://totp/VulnOTP:frank%40corp.test?secret=IYRKJKMD54KOEXWK&issuer=VulnOTP\n"
+      },
+      {
+        "id": "backup_code_flaws",
+        "name": "L-08 Backup and recovery code flaws",
+        "description": "Recovery codes are a fixed default (RECOVERY1) at low, three random digits with no\nattempt limit at medium, and never consumed at high, so submitting the same code a\nsecond time succeeds.\n",
+        "endpoint": "/lab/08/verify",
+        "method": "POST",
+        "param": "code",
+        "request": "POST /lab/08/verify HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\ncode=RECOVERY1\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Account recovered with a weak code.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "twofa_step_skip",
+        "name": "L-09 2FA step skip by forced browsing",
+        "description": "The password step is done and the OTP step is pending, yet protected content is\nreachable. At low the account page checks nothing, at medium the password step wrongly\nsets otp_ok before any OTP, and at high /account is guarded but /data forgot the check.\n",
+        "endpoint": "/lab/09/data",
+        "method": "GET",
+        "request": "GET /lab/09/data HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Protected data - and this route forgot to check 2FA.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "reset_otp_idor",
+        "name": "L-10 Password-reset OTP not bound to the account",
+        "description": "A reset requested for your own address can be pointed at the victim. At low the reset\nendpoint checks no OTP at all and takes the target from the request; at medium your own\nvalid OTP is accepted for someone else's target; at high a base64 token of the target\nemail skips the OTP entirely.\n",
+        "endpoint": "/lab/10/do-reset",
+        "method": "POST",
+        "param": "token",
+        "request": "POST /lab/10/do-reset HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\ntoken=dmljdGltQGNvcnAudGVzdA==&pw=pwned\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Victim password reset. Account taken over.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "magic_link_token_flaws",
+        "name": "L-11 Magic-link token forgeable, enumerable or mis-issued",
+        "description": "The passwordless login token is base64 of the email at low, a small sequential integer\nat medium, and at high a link can be requested for any address and is delivered to the\nrequester's own inbox.\n",
+        "endpoint": "/lab/11/login",
+        "method": "GET",
+        "param": "token",
+        "request": "GET /lab/11/login?token=dmljdGltQGNvcnAudGVzdA== HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Logged in as the victim via magic link.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "remember_device_cookie_forgery",
+        "name": "L-12 Remember-device cookie is not integrity protected",
+        "description": "A trusted-device cookie skips OTP and is never signed: remember=1 at low,\nremember_user=<email> at medium, and base64 of \"<email>|1\" in remember_tok at high. At\nimpossible the cookie is HMAC-signed with a per-process key and forgery fails.\n",
+        "endpoint": "/lab/12/account",
+        "method": "GET",
+        "param": "remember_tok",
+        "request": "GET /lab/12/account HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}; remember_tok=dmljdGltQGNvcnAudGVzdHwx\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Trusted as the victim via a forged cookie.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "otp_verify_race_condition",
+        "name": "L-13 TOCTOU race condition on OTP redemption",
+        "description": "A one-time code authorises a single privileged action, but the \"already redeemed\" check\nand the \"mark redeemed\" write are not atomic. Concurrent requests carrying the same\nvalid code redeem it more than once. The window narrows from low to high, so the attack\nneeds more parallelism; at impossible a per-player mutex serialises the section and\nexactly one redeem wins.\n",
+        "endpoint": "/lab/13/redeem",
+        "method": "POST",
+        "param": "otp",
+        "request": "POST /lab/13/redeem HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\nContent-Type: application/x-www-form-urlencoded\n\notp=493390\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">Double-redeem - this code has now been redeemed 2 times.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      },
+      {
+        "id": "disable_2fa_without_reauth",
+        "name": "L-14 Disabling 2FA without re-authentication",
+        "description": "Turning 2FA off needs neither re-authentication nor an unpredictable token: it is a\nstate change on GET at low, a POST with no token at medium, and a POST with the\npredictable constant token static-csrf-token at high.\n",
+        "endpoint": "/lab/14/disable",
+        "method": "GET",
+        "request": "GET /lab/14/disable HTTP/1.1\nHost: {{Hostname}}\nCookie: vsession={{session}}\n",
+        "response": "HTTP/1.1 200 OK\nContent-Type: text/html; charset=utf-8\n\n<p class=\"good\">2FA disabled without proper authorization.</p>\n<div class=\"flag\">Your flag: <code>FLAG{...}</code>\n"
+      }
+    ],
+    "technical": "One Go binary, no database service and no outbound network use. State lives in SQLite at\n/data/vulnotp.db, keyed per player, lab and level, so several people can share one instance.\n\n- Every route but /login and /register needs the vsession cookie. The seeded admin can play every\n  lab, so a single operator never needs an invite code.\n- POST /lab/<id>/level sets the difficulty (low|medium|high|impossible) and POST /lab/<id>/reset\n  clears that lab. Delivered codes land in a fake inbox at /inbox.\n- /source?lab=<id>&level=<level> shows the vulnerable line. That is the intended path for L-07\n  high, where the TOTP secret is a source constant. POST /hint unlocks a hint for 25 points.\n- Flags are HMAC(secret, playerID|lab|level): different per player, rejected on another account,\n  and absent at the impossible level.\n- TOTP is RFC 6238 with SHA-1 and a 30-second step, accepted within one step either side, so\n  oathtool or any standard generator works against a recovered secret.\n\nVerified at commit 86d28ea: every lab yields a flag at low, medium and high, except L-02 medium,\nwhere the missing server-side limit was shown over 300 wrong guesses rather than by exhausting the\nsix-digit space. All 14 impossible levels refused every attack, L-13 included at 100 concurrent\nredemptions. Known rough edges:\n\n- L-02 medium is low with six digits. Its hints mention a disabled button and a maxlength cap, but\n  the app ships no client-side JavaScript, so only the longer brute force applies.\n- L-03 low and medium are both solved by rotating X-Forwarded-For; only high moves the limiter to\n  the deviceid cookie.\n- L-14 teaches the server side of CSRF. The session cookie is SameSite=Lax, so the GET level would\n  also work from an attacker's page while the POST levels need a client such as curl.\n- The scoreboard lists non-admin players only, so an operator playing as admin sees it empty;\n  solved levels are still ticked on the dashboard.\n",
+    "impact": "Each lab ends in takeover of a fictional employee account without the victim's device: an attacker\nwho already holds the password walks past the one-time code by tampering with the response,\nexhausting or predicting it, replaying a spent one, reading it out of the server's own response,\nrecovering the authenticator secret, skipping the second factor outright, redirecting a password\nreset, forging a magic link or a trusted-device cookie, or turning the victim's 2FA off. The race\nreleases a one-time authorisation twice, which in the lab's story pays a wire transfer twice.\n",
+    "remediation": [
+      "Record a session as authenticated only after a server-side comparison of the stored code, and never from a client field, URL parameter or redirect target",
+      "Enforce the attempt limit on the server, keyed on the account rather than an IP, header or cookie the client controls, and do not reset it on resend",
+      "Issue codes with at least six cryptographically random digits, never derived from the clock or a predictable seed",
+      "Consume a one-time code on first use and expire it from server-held issue time, never from a client-supplied age",
+      "Keep the code out of the response body, headers, comments and logs; deliver it only on the out-of-band channel",
+      "Never serve an authenticator secret or its provisioning URI after enrollment, and keep secrets random and per user, not hardcoded",
+      "Make recovery codes long, random and single use, with the same lockout as the primary factor",
+      "Check the second factor on every protected route, from server-side state set only on OTP success",
+      "Bind a password reset to the account that the code was issued to, taken from server state, and ignore any client-supplied target or token",
+      "Make magic-link tokens random, single use, short lived and bound to the requesting account, and deliver them only to the account owner",
+      "Sign and bind remember-device cookies, and verify the signature before trusting any claim in them",
+      "Make check-and-consume atomic: a lock, a conditional UPDATE with a rows-affected check, or a transaction at the right isolation level",
+      "Require re-authentication and an unpredictable per-session token before disabling 2FA"
+    ],
+    "providers": {
+      "docker-compose": {
+        "path": "docker-compose.yaml"
+      }
+    },
+    "post-install": [
+      "Open http://localhost:8086 and sign in as admin / password",
+      "The admin account can play every lab; to add more players open /admin, create an invite code and register with it at /register",
+      "Pick a lab from the dashboard, set its level (low, medium or high), and read /inbox for any code the lab delivers",
+      "Submit the FLAG{...} value on the dashboard to score; flags are tied to your account, and the impossible level returns none because it is the fixed implementation",
+      "Progress is stored inside the container: restarting it keeps every solve, while vt stop removes the container and resets all 14 labs"
+    ],
+    "category": "labs",
+    "added_date": "2026-12-18T19:44:51+03:00"
+  },
+  {
     "id": "vt-2026-82222",
     "info": {
       "name": "GiveWP - Unauthenticated PHP Object Injection to RCE",
