@@ -1,31 +1,34 @@
 name: Template Validation
 
-# Analyzes each changed VT template's index.yaml with the vt CLI's own
-# loader/Validate. vt loads and validates the template at startup; if it is
-# schema/semantically sound it passes, otherwise the job fails with vt's exact
-# reason (unmarshal line, "author can not be empty", id/dirname mismatch, ...).
+# Checks the templates of a pull request in two ways:
+#
+# 1. .assets/check_templates.py applies the template schema to every index.yaml.
+#    It is the strict check: the website and the README are built from these files.
+# 2. The newest released vt CLI loads each changed template, which proves that a
+#    user can list and inspect it. When no template changed (a change to this
+#    workflow or to the check), it loads every template.
+#
 # No docker/nuclei here — just fast, deterministic validation.
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     paths:
       - 'cves/**'
       - 'http/**'
       - 'labs/**'
       - 'benchmarks/**'
+      - '.assets/check_templates.py'
+      - '.assets/test_check_templates.py'
+      - '.github/workflows/template-validation.yaml'
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
-
-env:
-  # Pinned vt CLI ref. Kept on v0.0.8, whose strict poc schema (map[string][]string)
-  # rejects malformed templates. Newer vt loosened poc to map[string]any, which would
-  # let those slip through — don't bump this without intending that.
-  VT_REF: v0.0.8
 
 jobs:
   validate:
@@ -35,31 +38,47 @@ jobs:
         with:
           fetch-depth: 0
 
-      - uses: actions/setup-go@v6
+      - uses: actions/setup-python@v5
         with:
-          go-version: '1.25'
-          cache: false
+          python-version: '3.12'
 
-      - name: Build vt CLI (${{ env.VT_REF }})
+      - name: Check the templates against the schema
         run: |
           set -euo pipefail
-          go install "github.com/happyhackingspace/vt/cmd/vt@${VT_REF}"
-          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+          pip install --quiet pyyaml
+          python3 .assets/test_check_templates.py
+          python3 .assets/check_templates.py
 
-      - name: Validate changed templates
+      # The newest release is what a user installs. A download takes seconds
+      # where a build from source took about two minutes.
+      - name: Download the newest vt CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          TAG=$(gh release view --repo HappyHackingSpace/vt --json tagName --jq .tagName)
+          ARCHIVE="vt_${TAG#v}_linux_amd64.zip"
+          CHECKSUMS="vt_${TAG#v}_linux_checksums.txt"
+          cd "$RUNNER_TEMP"
+          gh release download "$TAG" --repo HappyHackingSpace/vt \
+            --pattern "$ARCHIVE" --pattern "$CHECKSUMS"
+          grep " ${ARCHIVE}\$" "$CHECKSUMS" | sha256sum --check -
+          unzip -q "$ARCHIVE" -d "$RUNNER_TEMP/vt-bin"
+          echo "$RUNNER_TEMP/vt-bin" >> "$GITHUB_PATH"
+          echo "vt $TAG"
+
+      - name: Load the templates with vt
+        env:
+          BASE_REF: ${{ github.base_ref }}
         run: |
           set -uo pipefail
-
-          BASE="origin/${{ github.base_ref }}"
-          git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
 
           # From the changed files, find the template root dirs that contain an
           # index.yaml (walk up until index.yaml — covers nested benchmarks too).
           declare -A SEEN
           TEMPLATES=()
-          while IFS= read -r f; do
-            [ -n "$f" ] || continue
-            d=$(dirname "$f")
+          add() {
+            local d=$1
             while [ "$d" != "." ] && [ "$d" != "/" ]; do
               if [ -f "$d/index.yaml" ]; then
                 [ -n "${SEEN[$d]:-}" ] || { SEEN[$d]=1; TEMPLATES+=("$d"); }
@@ -67,15 +86,23 @@ jobs:
               fi
               d=$(dirname "$d")
             done
-          done < <(git diff --name-only "$BASE"...HEAD \
-                     | grep -E '^(cves|http|labs|benchmarks)/' || true)
-
-          if [ "${#TEMPLATES[@]}" -eq 0 ]; then
-            echo "No changed templates to validate."
-            exit 0
+          }
+          if [ -n "$BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_REF"
+            while IFS= read -r f; do
+              [ -n "$f" ] && add "$(dirname "$f")"
+            done < <(git diff --name-only "origin/$BASE_REF"...HEAD \
+                       | grep -E '^(cves|http|labs|benchmarks)/' || true)
           fi
 
-          echo "Templates to validate:"
+          if [ "${#TEMPLATES[@]}" -eq 0 ]; then
+            echo "No template changed: loading every template."
+            while IFS= read -r f; do
+              add "$(dirname "$f")"
+            done < <(find cves http labs benchmarks -name index.yaml | sort)
+          fi
+
+          echo "Templates to validate: ${#TEMPLATES[@]}"
           printf '  - %s\n' "${TEMPLATES[@]}"
 
           FAILED=0
@@ -92,8 +119,8 @@ jobs:
             cp -r "$t" "$VTHOME/vt-templates/$(dirname "$t")/"
 
             echo "::group::$ID ($t/index.yaml)"
-            # --list loads+validates; --inspect guarantees the template actually
-            # loaded (catches a broken staging via "not found").
+            # vt skips a template that it cannot load and says why in a warning,
+            # so inspect is what fails: it does not find the template.
             OUT=$( { HOME="$VTHOME" vt template --list && \
                      HOME="$VTHOME" vt inspect --id "$ID"; } 2>&1 )
             RC=$?
@@ -102,7 +129,7 @@ jobs:
               echo "PASS $ID: valid"
             else
               REASON=$(printf '%s\n' "$OUT" | sed -r 's/\x1b\[[0-9;]*m//g' \
-                         | grep -iE 'FTL|error' | head -1)
+                         | grep -E 'WRN|FTL|error' | head -1)
               [ -n "$REASON" ] || REASON="vt validation failed (rc=$RC)"
               echo "FAIL $ID: $REASON"
               echo "::error file=$t/index.yaml::$ID is invalid — $REASON"
