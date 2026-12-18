@@ -1,7 +1,7 @@
 {
-  "total": 143,
+  "total": 144,
   "categories": {
-    "cves": 29,
+    "cves": 30,
     "labs": 8,
     "http": 2,
     "benchmarks": 104
@@ -69,6 +69,7 @@
     "ghsa-2025",
     "gitea",
     "github",
+    "givewp",
     "go",
     "graphql",
     "groupoffice",
@@ -101,6 +102,7 @@
     "nodejs",
     "nosqli",
     "oauth",
+    "object-injection",
     "open-redirect",
     "openssh",
     "oracle",
@@ -173,5 +175,5 @@
     "xxe",
     "zero-click"
   ],
-  "updated_at": "2026-12-18T03:19:20Z"
+  "updated_at": "2026-12-18T08:20:09Z"
 }
