@@ -6,7 +6,7 @@ info:
   description: |
     ⚠️  NOTE: This is a SIMULATED vulnerability environment using Python/Flask.
     The actual GitHub Enterprise Server (babeld / pre-receive binaries) is NOT
-    included — GHES is closed-source commercial software and cannot be
+    included: GHES is closed-source commercial software and cannot be
     redistributed. The lab emulates the exact vulnerable X-Stat parsing and
     hook-resolution behavior described in the advisory for educational purposes.
 
@@ -80,13 +80,13 @@ technical: |
   Vulnerable data flow (reproduced in app/app.py):
 
   1. build_x_stat(): "user=demo;client=git/2.40.0" plus, for every push
-     option, ";option=" + value — the value is never checked for ';'.
+     option, ";option=" + value, and the value is never checked for ';'.
   2. parse_fields(): splits the resulting string on ';' into key=value
      pairs. An attacker's single push-option value such as
      "id=abc123;rails_env=development;custom_hooks_dir=/tmp/evil;
      repo_pre_receive_hooks=pwn.sh" therefore injects four extra fields
      instead of the one intended.
-  3. sandboxed = fields.get("rails_env") != "development" — the injected
+  3. sandboxed = fields.get("rails_env") != "development"; the injected
      rails_env flips this to False, disabling the sandbox.
   4. hooks_dir defaults to /srv/hooks/safe, but when unsandboxed it is
      replaced by the attacker-controlled custom_hooks_dir with no jail or
@@ -104,7 +104,7 @@ technical: |
 
   Authentication: the endpoint requires a valid push-access bearer token
   (Authorization: Bearer demo-user-push-token-123 in the lab), matching
-  the advisory's "any authenticated user with push access" prerequisite —
+  the advisory's "any authenticated user with push access" prerequisite:
   no elevated/admin privilege is needed.
 
   A single HTTP request (mirroring a single `git push -o ...`) is

@@ -74,8 +74,8 @@ technical: |
   rcube_string_replacer (program/lib/Roundcube/rcube_string_replacer.php) is
   used to convert plain-text message parts to safe HTML. It matches bare
   email addresses with a pattern that additionally captures an optional
-  mailto-style query string using `(\?\S+)?` — intended to preserve
-  legitimate strings like "user@example.com?subject=test" — but `\S+`
+  mailto-style query string using `(\?\S+)?` (intended to preserve
+  legitimate strings like "user@example.com?subject=test") but `\S+`
   matches any non-whitespace byte, including `<` and `>`. The matched
   address (including the malformed query fragment) is placed directly
   inside an `<a href="mailto:...">` anchor that the replacer builds and
