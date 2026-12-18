@@ -1,0 +1,98 @@
+# CVE-2026-82222 - GiveWP <= 4.16.7.1 unauthenticated PHP object injection to RCE
+# Affected: GiveWP 4.16.5.1 (this lab) .. 4.16.7.1 | Fixed: 4.16.7.2
+# WARNING: intentionally vulnerable. Loopback only. Do not expose.
+# https://vulnerabletarget.com/VT-2026-82222
+#
+# Self-provisioning: the wp-init service installs WordPress 6.6.2/PHP 8.1,
+# disables normal registration, installs pristine GiveWP 4.16.5.1 from
+# wordpress.org, and publishes one legacy donation form with registration
+# enabled. First start needs network access to downloads.wordpress.org.
+# Official base images are pinned to multi-arch manifest digests.
+
+services:
+  db:
+    image: mysql:8.0@sha256:7dcddc01f13bab2f15cde676d44d01f61fc9f99fe7785e86196dfc07d358ae2b
+    environment:
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: wp
+      MYSQL_PASSWORD: wppass
+      MYSQL_ROOT_PASSWORD: rootpass
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-prootpass", "--silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 36
+
+  wp:
+    image: wordpress:6.6.2-php8.1-apache@sha256:1feba80e5fe6d5a4a7098b0fbcdbd65f675357915570dc188d84604312a862f3
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8089:80"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wppass
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp_data:/var/www/html
+
+  wp-init:
+    image: wordpress:cli-php8.1@sha256:ab5fb76caa861f32c21e1d95a057f52007f4af7130fb16a0f68874dabe0549a4
+    depends_on:
+      db:
+        condition: service_healthy
+      wp:
+        condition: service_started
+    user: "33:33"
+    restart: "no"
+    environment:
+      WORDPRESS_DB_HOST: db:3306
+      WORDPRESS_DB_USER: wp
+      WORDPRESS_DB_PASSWORD: wppass
+      WORDPRESS_DB_NAME: wordpress
+      SITE_URL: "http://127.0.0.1:8089"
+      WP_CLI_CACHE_DIR: /tmp/wp-cli-cache
+    volumes:
+      - wp_data:/var/www/html
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        set -e
+        echo "[*] waiting for WordPress core files"
+        until [ -f /var/www/html/wp-settings.php ]; do sleep 2; done
+        echo "[*] waiting for database"
+        until php -r 'mysqli_report(MYSQLI_REPORT_OFF); exit(@mysqli_connect(getenv("WORDPRESS_DB_HOST"), getenv("WORDPRESS_DB_USER"), getenv("WORDPRESS_DB_PASSWORD"), getenv("WORDPRESS_DB_NAME")) ? 0 : 1);' >/dev/null 2>&1; do sleep 2; done
+        if wp core is-installed >/dev/null 2>&1; then
+          echo "[+] already provisioned"; exit 0
+        fi
+        echo "[*] installing WordPress"
+        wp core install --url="$$SITE_URL" --title="GiveWP CVE-2026-82222 Lab" \
+          --admin_user=lab-admin --admin_password='LabOnly-Admin-Password-123!' \
+          --admin_email=admin@lab.invalid --skip-email
+        wp config set WP_AUTO_UPDATE_CORE false --raw
+        wp option update users_can_register 0
+        # pretty permalinks so /wp-json/ works like on most real WordPress sites
+        wp rewrite structure '/%postname%/' --hard
+        echo "[*] installing pristine GiveWP 4.16.5.1"
+        wp plugin install give --version=4.16.5.1 --activate
+        # GiveWP sets a 30s activation-redirect cache; drop it so the first admin visit is not sent to the onboarding wizard
+        wp eval 'Give_Cache::delete(Give_Cache::get_key("_give_activation_redirect"));'
+        echo "[*] creating legacy donation form with registration enabled"
+        FORM_ID=$$(wp post create --post_type=give_forms --post_title='Donate Now' \
+          --post_status=publish --porcelain)
+        for m in _give_form_type:set _give_price_option:set _give_form_price:25.00 \
+          _give_set_price:25.00 _give_custom_amount:enabled _give_logged_in_only:disabled \
+          _give_show_register_form:registration _give_custom_amount_range_maximum:999999.00 \
+          _give_custom_amount_minimum:1.00; do
+          wp post meta update "$$FORM_ID" "$${m%%:*}" "$${m##*:}" >/dev/null
+        done
+        echo "[+] PROVISION_DONE form_id=$$FORM_ID give=$$(wp plugin get give --field=version)"
+
+volumes:
+  db_data:
+  wp_data:
