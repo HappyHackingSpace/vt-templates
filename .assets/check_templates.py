@@ -10,6 +10,9 @@ Run it from the root of the repository:
 
     python3 .assets/check_templates.py                    # every template
     python3 .assets/check_templates.py cves/vt-2025-29927 # only these
+
+It also finds an id or an advisory number that two templates share. It compares
+only the templates of the run, so run it on every template to find these.
 """
 import re
 import sys
@@ -145,23 +148,52 @@ def check(data, directory):
     return errors
 
 
-def check_file(index):
+def load(index):
+    """Return the data of an index.yaml and the errors that stopped the reading."""
     try:
-        data = yaml.safe_load(index.read_text(encoding='utf-8'))
+        return yaml.safe_load(index.read_text(encoding='utf-8')), []
     except (yaml.YAMLError, UnicodeDecodeError) as err:
-        return [f'the file is not valid YAML: {" ".join(str(err).split())}']
-    return check(data, index.resolve().parent)
+        return None, [f'the file is not valid YAML: {" ".join(str(err).split())}']
+
+
+def check_file(index):
+    data, errors = load(index)
+    return errors or check(data, index.resolve().parent)
+
+
+def find_duplicates(files):
+    """Return the errors of each index.yaml that shares its id or an advisory number with another one.
+
+    files are the paths to compare. The result maps a path to its errors, and
+    the comparison ignores the case of the letters.
+    """
+    owners = {}
+    for index in files:
+        data = load(index)[0]
+        data = data if isinstance(data, dict) else {}
+        info = data['info'] if isinstance(data.get('info'), dict) else {}
+        values = {'id': data.get('id'), **{f'info.{key.lower()}': info.get(key.lower()) for key in ADVISORIES}}
+        for field, value in values.items():
+            if is_type(value, TEXT):
+                owners.setdefault((field, value.strip().lower()), []).append(index)
+    errors = {}
+    for (field, _), paths in owners.items():
+        for index in paths if len(paths) > 1 else []:
+            others = ', '.join(str(p.parent) for p in paths if p != index)
+            errors.setdefault(index, []).append(f'{field} is the same as in {others}')
+    return errors
 
 
 def main(args):
     roots = [Path(a) for a in args] or [Path(c) for c in CATEGORIES]
-    files = sorted(f for root in roots for f in root.rglob('index.yaml'))
+    files = sorted({f for root in roots for f in root.rglob('index.yaml')})
     if not files:
         print('no index.yaml found')
         return 1
+    duplicates = find_duplicates(files)
     failed = 0
     for index in files:
-        errors = check_file(index)
+        errors = check_file(index) + duplicates.get(index, [])
         failed += bool(errors)
         for err in errors:
             print(f'{index}: {err}')

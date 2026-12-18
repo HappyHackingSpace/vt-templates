@@ -18,7 +18,7 @@ Reads `templates.json` and produces `stats.json` — a lightweight summary consu
 
 ### `check_templates.py`
 
-Checks every `index.yaml` against the template schema. Run it from the root before you open a pull request: `python3 .assets/check_templates.py`. Give one or more directories to check only these. The `vt` CLI accepts an incomplete finding, and this script does not, because the website shows the same file.
+Checks every `index.yaml` against the template schema. Run it from the root before you open a pull request: `python3 .assets/check_templates.py`. Give one or more directories to check only these. It also reports an `id`, a CVE, a GHSA or a GHSL number that two templates share, and for this it compares only the templates of the run. The `vt` CLI accepts an incomplete finding, and this script does not, because the website shows the same file.
 
 ## Generated Files
 
