@@ -71,7 +71,7 @@ vulnerabilities:
 
       java.lang.IllegalStateException: Inventory lookup failed: cannot connect to
       jdbc:postgresql://prod-db.internal:5432/inventory (user=svc_inventory,
-      password from vault secret 'inventory/db') — backend host 10.20.30.40 unreachable
+      password from vault secret 'inventory/db'); backend host 10.20.30.40 unreachable
         at com.example.FailingProcessor.process(FailingProcessor.java:15)
         at org.apache.camel.component.undertow.UndertowConsumer.handleRequest(UndertowConsumer.java:219)
         ...
@@ -87,7 +87,7 @@ technical: |
   site never copies endpoint.getMuteException() onto it. Because
   UndertowEndpoint.getUndertowHttpBinding() now returns a non-null binding,
   the branch that would otherwise copy the endpoint's muteException value
-  is skipped entirely — so any muteException configuration (global property
+  is skipped entirely, so any muteException configuration (global property
   or per-endpoint) has no effect on undertow Rest DSL consumers. Plain
   (non-Rest-DSL) undertow endpoints go through a different binding path
   that does copy the value, so they behave correctly, which is what makes
@@ -104,7 +104,7 @@ impact: |
   even though the application explicitly enabled muteException to prevent
   exactly that. Disclosed data can include backend hostnames, database
   connection strings, credential or secret-manager hints, internal file
-  paths, and library/framework versions — information that materially aids
+  paths, and library/framework versions: information that materially aids
   further targeted attacks.
 
 remediation:

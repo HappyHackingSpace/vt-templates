@@ -75,18 +75,18 @@ vulnerabilities:
 technical: |
   Three related boundaries are involved (fixed together in 7.0.2 / 6.9.5):
 
-  1) Batch desync (CVE-2026-63030) — wp-includes/rest-api/class-wp-rest-server.php
+  1) Batch desync (CVE-2026-63030): wp-includes/rest-api/class-wp-rest-server.php
      serve_batch_request_v1(): for is_wp_error($single_request), vulnerable code
      only did $validation[] = $error and continue, without $matches[] = $error.
      Execution still indexes $matches[$i] against $requests[$i], pairing the wrong
      handler with request parameters. allow_batch can also be evaluated for the
      wrong route.
 
-  2) Posts mapping — class-wp-rest-posts-controller.php maps author_exclude ->
+  2) Posts mapping: class-wp-rest-posts-controller.php maps author_exclude ->
      author__not_in. get_items_permissions_check allows unauthenticated view
      context. Schema normally forces integer arrays; confused dispatch skips it.
 
-  3) SQL sink (CVE-2026-60137) — class-wp-query.php author__not_in: only arrays
+  3) SQL sink (CVE-2026-60137): class-wp-query.php author__not_in: only arrays
      received array_map(absint, ...); scalars were implode'd into
      post_author NOT IN ($value) without coercion.
 
