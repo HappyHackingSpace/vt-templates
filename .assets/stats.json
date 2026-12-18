@@ -1,7 +1,7 @@
 {
-  "total": 145,
+  "total": 146,
   "categories": {
-    "labs": 9,
+    "labs": 10,
     "cves": 30,
     "http": 2,
     "benchmarks": 104
@@ -13,6 +13,7 @@
     "ai",
     "alpine",
     "apache-camel",
+    "api",
     "api-exposure",
     "arbitrary_file_upload",
     "auth-bypass",
@@ -24,6 +25,7 @@
     "broken-authentication",
     "brute-force",
     "brute_force",
+    "business-logic",
     "business_logic",
     "camel-undertow",
     "canto",
@@ -39,6 +41,7 @@
     "crypto",
     "crypto-fail-open",
     "csrf",
+    "cswsh",
     "ctf",
     "cve",
     "cve-2025",
@@ -68,6 +71,7 @@
     "fastjson",
     "field-injection",
     "file-upload",
+    "file-write",
     "ghes",
     "ghsa-2025",
     "gitea",
@@ -89,6 +93,7 @@
     "joomla",
     "jwt",
     "kev",
+    "ldap-injection",
     "lfi",
     "magic-link",
     "mailpit",
@@ -174,6 +179,7 @@
     "web-check",
     "weblogic",
     "webmail",
+    "websocket",
     "wordpress",
     "workflow-engine",
     "wp-core",
@@ -181,9 +187,10 @@
     "wp2shell",
     "wpvivid",
     "xbow",
+    "xpath-injection",
     "xss",
     "xxe",
     "zero-click"
   ],
-  "updated_at": "2026-12-18T16:45:30Z"
+  "updated_at": "2026-12-18T16:50:52Z"
 }
