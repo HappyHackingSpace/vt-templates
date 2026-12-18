@@ -1,9 +1,13 @@
 """Tests of check_templates.py. Run from the root: python3 -m unittest discover .assets"""
+import contextlib
 import copy
 import datetime
+import io
 import tempfile
 import unittest
 from pathlib import Path
+
+import yaml
 
 import check_templates
 import update_readme
@@ -103,6 +107,36 @@ class CheckTemplates(unittest.TestCase):
         index = self.dir / 'index.yaml'
         index.write_text('id: [')
         self.assertIn('not valid YAML', check_templates.check_file(index)[0])
+
+    def write(self, directory, change=lambda t: None):
+        """Write GOOD, after change, as the template of directory. Return the path of its index.yaml."""
+        data = copy.deepcopy(GOOD)
+        data['id'] = Path(directory).name
+        change(data)
+        path = self.dir.parent / directory
+        path.mkdir(parents=True)
+        for name in ('docker-compose.yaml', 'x.nuclei.yaml'):
+            (path / name).touch()
+        (path / 'index.yaml').write_text(yaml.safe_dump(data), encoding='utf-8')
+        return path / 'index.yaml'
+
+    def test_duplicates(self):
+        first = self.write('cves/vt-2025-1')
+        same_id = self.write('labs/vt-2025-1', lambda t: t['info'].update(cve='CVE-2025-9'))
+        same_cve = self.write('cves/vt-2025-2', lambda t: t['info'].update(cve='cve-2025-1 '))
+        self.write('cves/vt-2025-3', lambda t: t['info'].update(cve='CVE-2025-3'))
+        broken = self.dir.parent / 'cves/vt-2025-4/index.yaml'
+        broken.parent.mkdir()
+        broken.write_text('id: [')
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            self.assertEqual(check_templates.main([str(self.dir.parent)]), 1)
+        self.assertEqual(sorted(line for line in out.getvalue().splitlines() if 'the same as' in line), sorted([
+            f'{first}: id is the same as in {same_id.parent}',
+            f'{same_id}: id is the same as in {first.parent}',
+            f'{first}: info.cve is the same as in {same_cve.parent}',
+            f'{same_cve}: info.cve is the same as in {first.parent}']))
+        self.assertIn('5 templates checked, 4 with errors', out.getvalue())
 
 
 class Readme(unittest.TestCase):
