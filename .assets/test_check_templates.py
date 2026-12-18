@@ -39,6 +39,9 @@ class CheckTemplates(unittest.TestCase):
     def test_good_templates(self):
         self.assertEqual(self.errors(), [])
         self.assertEqual(self.errors(lambda t: t['vulnerabilities'][0].pop('cwe')), [], 'cwe is optional')
+        self.assertEqual(self.errors(lambda t: t['vulnerabilities'][0].pop('auth_required')), [], 'auth_required is optional')
+        self.assertEqual(self.errors(lambda t: t['vulnerabilities'][0].pop('location')), [], 'param may stand alone')
+        self.assertEqual(self.errors(lambda t: t['vulnerabilities'][0].pop('param')), [], 'location may stand alone')
         self.assertEqual(self.errors(lambda t: t['poc'].pop('nuclei')), [], 'manual alone is enough')
         self.assertEqual(self.errors(lambda t: t['info']['cvss'].update(score='9.8')), [])
 
@@ -68,13 +71,11 @@ class CheckTemplates(unittest.TestCase):
             'vulnerabilities must be a list': lambda t: t.update(vulnerabilities=first(t)),
             'vulnerabilities[0] must be a map': lambda t: t.update(vulnerabilities=['x']),
             'vulnerabilities[0].name is missing': lambda t: first(t).pop('name'),
-            'vulnerabilities[0].auth_required is missing': lambda t: first(t).pop('auth_required'),
             'vulnerabilities[0].auth_required must be true': lambda t: first(t).update(auth_required='yes'),
             'vulnerabilities[0].authentication is not': lambda t: first(t).update(authentication={}),
             'vulnerabilities[0].request must be text': lambda t: first(t).update(request={'method': 'GET'}),
             'vulnerabilities[0].locaton is not': lambda t: first(t).update(locaton='body'),
             'location must be one of': lambda t: first(t).update(location='form'),
-            'param and location go together': lambda t: first(t).pop('location'),
             'method and endpoint go together': lambda t: first(t).pop('method'),
             'cwe must look like': lambda t: first(t).update(cwe='89'),
             'two findings have the same id': lambda t: first(t).update(id='b'),
