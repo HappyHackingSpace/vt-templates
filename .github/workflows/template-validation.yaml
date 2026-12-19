@@ -20,6 +20,8 @@ on:
       - 'benchmarks/**'
       - '.assets/check_templates.py'
       - '.assets/test_check_templates.py'
+      - '.assets/generate_stats.py'
+      - '.assets/test_generate_stats.py'
       - '.github/workflows/template-validation.yaml'
   workflow_dispatch:
 
@@ -47,6 +49,7 @@ jobs:
           set -euo pipefail
           pip install --quiet pyyaml
           python3 .assets/test_check_templates.py
+          python3 .assets/test_generate_stats.py
           python3 .assets/check_templates.py
 
       # The newest release is what a user installs. A download takes seconds

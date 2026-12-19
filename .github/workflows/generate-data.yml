@@ -1,7 +1,12 @@
 name: Generate Templates Data
 
+# The job commits the generated files, so it runs only for main of this
+# repository. On a branch or in a fork its commit changes the same lines as the
+# commit on main, and the next merge conflicts.
 on:
   push:
+    branches:
+      - main
     paths:
       - 'cves/**/index.yaml'
       - 'benchmarks/**/index.yaml'
@@ -16,6 +21,7 @@ on:
 
 jobs:
   generate:
+    if: github.repository == 'HappyHackingSpace/vt-templates'
     runs-on: ${{ github.event.pull_request.head.repo.fork && 'ubuntu-latest' || 'hhs' }}
     permissions:
       contents: write
