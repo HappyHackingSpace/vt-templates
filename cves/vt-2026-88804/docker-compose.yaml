@@ -11,8 +11,8 @@ services:
     environment:
       - CATTLE_BOOTSTRAP_PASSWORD=vt-lab-bootstrap
     ports:
-      - "8443:443"
-      - "8080:80"
+      - "127.0.0.1:8443:443"
+      - "127.0.0.1:8080:80"
     networks:
       - vt-net
     healthcheck:
