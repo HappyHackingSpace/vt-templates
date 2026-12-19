@@ -129,7 +129,7 @@ providers:
     path: "docker-compose.yaml"
 
 post-install:
-  - "Access Nginx UI at http://localhost:9000/"
+  - "Access Nginx UI at http://localhost:9099/"
   - "Login with default credentials and complete initial setup"
-  - "Test exploit: curl -i http://localhost:9000/api/backup"
+  - "Test exploit: curl -i http://localhost:9099/api/backup"
   - "Look for X-Backup-Security header in response"

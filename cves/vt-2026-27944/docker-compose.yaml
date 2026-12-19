@@ -4,12 +4,11 @@ services:
     container_name: vt-2026-27944-nginx-ui
     restart: unless-stopped
     ports:
-      - "9099:9000"
+      - "127.0.0.1:9099:9000"
     volumes:
       - ./nginx:/etc/nginx
       - ./nginx-ui:/etc/nginx-ui
       - ./data:/data
-      - /var/run/docker.sock:/var/run/docker.sock:ro
     environment:
       # Port configuration
       - NGINX_UI_SERVER_PORT=9000
@@ -24,4 +23,3 @@ services:
 networks:
   vt-2026-27944-network:
     driver: bridge
-
