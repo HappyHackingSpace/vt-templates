@@ -4,6 +4,8 @@
 
 [![Generate Templates](https://github.com/HappyHackingSpace/vt-templates/actions/workflows/generate-data.yml/badge.svg)](https://github.com/HappyHackingSpace/vt-templates/actions/workflows/generate-data.yml)
 
+English · [Kurmancî](README.kmr.md)
+
 ---
 
 ## 🎯 Targets
