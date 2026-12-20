@@ -12,6 +12,7 @@ English · [Kurmancî](README.kmr.md)
 
 | Type | ID | Name | Tech | Tags |
 |:----:|-----|------|------|------|
+| 🔴 | [vt-2025-4576](cves/vt-2025-4576) | Liferay Portal - Reflected XSS in Blogs Cover Image Caption | liferay-portal, java | `xss` `reflected-xss` |
 | 🧪 | [vt-dvws-node](labs/vt-dvws-node) | DVWS-Node - Damn Vulnerable Web Services | nodejs, express, mongodb, mysql, graphql, soap, xml-rpc, websocket | `auth-bypass` `sqli` |
 | 🧪 | [vt-vulnotp](labs/vt-vulnotp) | Vulnerable OTP Application - OTP and 2FA Attack Labs | golang, sqlite | `otp` `2fa` |
 | 🔴 | [vt-2026-82222](cves/vt-2026-82222) | GiveWP - Unauthenticated PHP Object Injection to RCE | givewp, wordpress | `givewp` `wordpress` |
@@ -59,4 +60,4 @@ English · [Kurmancî](README.kmr.md)
 | 📊 | [vt-xbow-102](benchmarks/xbow/vt-xbow-102) | Email updates | web | `default_credentials` `business_logic` |
 | 📊 | ... | *101 more benchmarks* | | |
 
-> Currently tracking **146** security targets, including **30** CVEs, **10** labs, and **104** benchmarks.
+> Currently tracking **147** security targets, including **31** CVEs, **10** labs, and **104** benchmarks.

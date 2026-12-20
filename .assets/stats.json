@@ -1,8 +1,8 @@
 {
-  "total": 146,
+  "total": 147,
   "categories": {
+    "cves": 31,
     "labs": 10,
-    "cves": 30,
     "http": 2,
     "benchmarks": 104
   },
@@ -95,6 +95,7 @@
     "kev",
     "ldap-injection",
     "lfi",
+    "liferay",
     "magic-link",
     "mailpit",
     "mcp",
@@ -141,6 +142,7 @@
     "rce",
     "react",
     "redirect",
+    "reflected-xss",
     "rest-api",
     "rfi",
     "roundcube",
@@ -192,5 +194,5 @@
     "xxe",
     "zero-click"
   ],
-  "updated_at": "2026-12-19T10:55:17Z"
+  "updated_at": "2026-12-20T09:12:46Z"
 }
