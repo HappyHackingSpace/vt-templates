@@ -1,0 +1,21 @@
+# CVE-2025-4576 - Liferay Portal Blogs reflected XSS in entry_cover_image_caption.jsp
+# Affected: Liferay Portal 7.4.0 - 7.4.3.133 ; this lab pins 7.4.3.132 GA132 (blogs-web 6.0.136)
+# WARNING: intentionally VULNERABLE. Local testing only.
+# https://vulnerabletarget.com/VT-2025-4576
+
+services:
+  liferay:
+    image: liferay/portal:7.4.3.132-ga132@sha256:5358cea6a39703d31d2d38b275314cde75d490b08ad1a6b5d757e295f0256dd7
+    container_name: vt-2025-4576
+    ports:
+      - "127.0.0.1:8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -o /dev/null http://localhost:8080/c/portal/layout || exit 1"]
+      interval: 10s
+      timeout: 10s
+      retries: 30
+      start_period: 60s
+    labels:
+      - "vuln.cve=CVE-2025-4576"
+      - "vuln.product=liferay-portal"
+      - "vuln.severity=medium"
