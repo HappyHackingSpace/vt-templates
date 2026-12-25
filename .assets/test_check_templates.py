@@ -48,6 +48,7 @@ class CheckTemplates(unittest.TestCase):
         self.assertEqual(self.errors(lambda t: t['vulnerabilities'][0].pop('param')), [], 'location may stand alone')
         self.assertEqual(self.errors(lambda t: t['poc'].pop('nuclei')), [], 'manual alone is enough')
         self.assertEqual(self.errors(lambda t: t['info']['cvss'].update(score='9.8')), [])
+        self.assertEqual(self.errors(lambda t: t.update(flag={'location': '/flag'})), [], 'a lab may hide a flag')
 
         def lab(t):
             t['info']['type'] = 'Lab'
@@ -92,6 +93,10 @@ class CheckTemplates(unittest.TestCase):
             'indicators.success must be a list': lambda t: first(t).update(indicators={'success': 1}),
             'the file other.yaml does not exist': lambda t: t['providers']['docker-compose'].update(path='other.yaml'),
             'id must be the name of the directory': lambda t: t.update(id='vt-other'),
+            'flag must be a map': lambda t: t.update(flag='/flag'),
+            'flag.location is missing': lambda t: t.update(flag={}),
+            'flag.location must be text': lambda t: t.update(flag={'location': ' '}),
+            'flag.format is not a field': lambda t: t.update(flag={'location': '/flag', 'format': 'x'}),
             'request holds a control character': lambda t: first(t).update(request='GET /\r\n'),
             'is a date: put it in quotes': lambda t: t.update(disclosure_timeline=[{'date': datetime.date(2026, 1, 2)}]),
         }.items():
