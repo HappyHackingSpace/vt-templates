@@ -1808,9 +1808,9 @@
           ]
         },
         "chain": [
-          "1. Upload PHP file via POST /index.php?option=com_rsfiles&task=rsfiles.upload",
-          "2. Execute uploaded PHP via GET /downloads/<filename>.php",
-          "3. Full RCE achieved without authentication"
+          "Upload a PHP file with POST /index.php?option=com_rsfiles&task=rsfiles.upload, without a session",
+          "Request the file with GET /downloads/<filename>.php",
+          "The response holds the output of the PHP code: remote code execution without authentication"
         ]
       },
       {
