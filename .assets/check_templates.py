@@ -28,7 +28,7 @@ CATEGORIES = ('cves', 'http', 'labs', 'benchmarks')
 # The type of each field. A field that is not here is a mistake or was removed.
 TEXT, NUMBER, BOOL, TEXTS, MAP, LIST = 'text', 'a number', 'true or false', 'a list of texts', 'a map', 'a list'
 TOP = {'id': TEXT, 'info': MAP, 'technical': TEXT, 'impact': TEXT, 'vulnerabilities': LIST, 'poc': MAP,
-       'remediation': TEXTS, 'providers': MAP, 'post-install': TEXTS, 'disclosure_timeline': LIST}
+       'remediation': TEXTS, 'providers': MAP, 'post-install': TEXTS, 'disclosure_timeline': LIST, 'flag': MAP}
 INFO = {'name': TEXT, 'description': TEXT, 'author': TEXT, 'type': TEXT, 'targets': TEXTS, 'tags': TEXTS,
         'difficulty': TEXT, 'cve': TEXT, 'ghsa': TEXT, 'ghsl': TEXT, 'cvss': MAP, 'cvss_v4': MAP,
         'affected_versions': TEXTS, 'fixed_version': TEXT, 'patched_versions': TEXTS, 'references': TEXTS,
@@ -40,6 +40,8 @@ FINDING = {'id': TEXT, 'name': TEXT, 'cwe': TEXT, 'description': TEXT, 'method':
            'payloads': LIST, 'payload_details': TEXT, 'indicators': MAP, 'note': TEXT}
 INDICATORS = {'success': TEXTS, 'failure': TEXTS}
 POC = {'nuclei': TEXTS, 'manual': TEXTS, 'semgrep': TEXTS, 'bambda': TEXTS}
+# vt gives every lab its flag as FLAG. The field only says where the lab hides it.
+FLAG = {'location': TEXT}
 MOVED = {'cwe': 'write it in each finding', 'remedy': 'use remediation, a list', 'references': 'write it in info',
          'authentication': 'use auth_required: true or false', 'curl_examples': 'use poc.manual'}
 
@@ -128,6 +130,9 @@ def check(data, directory):
             errors.append(f'info.{kind.lower()} is missing: type {kind} needs it')
         if not poc.keys() & {'nuclei', 'manual'}:
             errors.append(f'poc needs nuclei or manual: type {kind} needs one of them')
+
+    if isinstance(data.get('flag'), dict):
+        errors += check_fields(data['flag'], FLAG, ('location',), 'flag.')
 
     findings = data['vulnerabilities'] if isinstance(data.get('vulnerabilities'), list) else []
     ids = [f.get('id') for f in findings if isinstance(f, dict)]
