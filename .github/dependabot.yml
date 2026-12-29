@@ -7,8 +7,9 @@
 # opened against the vulnerable targets.)
 version: 2
 updates:
-  - package-ecosystem: "gomod"
-    directory: "/.assets/validate"
+  # Only reads .github/workflows, never the targets.
+  - package-ecosystem: "github-actions"
+    directory: "/"
     schedule:
       interval: "weekly"
     groups:
